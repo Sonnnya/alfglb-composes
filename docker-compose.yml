@@ -2,7 +2,7 @@ name: openwebui
 
 services:
   openwebui:
-    image: ghcr.io/open-webui/open-webui:main
+    image: ghcr.io/open-webui/open-webui:0.10.2
     container_name: openwebui
     restart: always
     ports:

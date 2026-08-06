@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>База знаний — интерфейс эксперта</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a56b0'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='14' font-weight='800' fill='%23fff' text-anchor='middle'%3EБЗ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__logo">БЗ</span>
+      <span class="topbar__title">База знаний</span>
+    </div>
+
+    <div class="topbar__search">
+      <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M17 17L13.4 13.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <input type="search" placeholder="Поиск по названию, ГОСТ, марке стали…" aria-label="Поиск по базе знаний">
+    </div>
+
+    <div class="topbar__actions">
+      <button type="button" class="btn btn--primary" data-action="upload-document">Загрузить документ</button>
+      <div class="user-chip">
+        <span class="user-chip__avatar">ЭК</span>
+        <span class="user-chip__role">Эксперт</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <nav class="nav-group" aria-label="Категории">
+        <p class="nav-group__label">Категории</p>
+
+        <a class="nav-item nav-item--active" href="#" data-filter="all">
+          <span class="nav-item__spacer"></span>
+          <span class="nav-item__label">Все документы</span>
+          <span class="count">10</span>
+        </a>
+
+        <a class="nav-item" href="#" data-filter="uncategorized">
+          <span class="nav-item__spacer"></span>
+          <span class="nav-item__label">Без категории</span>
+          <span class="count">1</span>
+        </a>
+
+        <details class="tree-node" open>
+          <summary class="nav-item" data-filter="welding">
+            <svg class="tree-caret" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="nav-item__label">Материалы по сварке</span>
+            <span class="count">6</span>
+          </summary>
+          <div class="tree-children">
+
+            <details class="tree-node">
+              <summary class="nav-item" data-filter="welding-methods">
+                <svg class="tree-caret" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="nav-item__label">Способы сварки</span>
+                <span class="count">0</span>
+              </summary>
+              <div class="tree-children">
+                <a class="nav-item nav-item--empty" href="#" data-filter="welding-methods-rd">
+                  <span class="nav-item__spacer"></span>
+                  <span class="nav-item__label">РД</span>
+                  <span class="count">0</span>
+                </a>
+                <a class="nav-item nav-item--empty" href="#" data-filter="welding-methods-mps">
+                  <span class="nav-item__spacer"></span>
+                  <span class="nav-item__label">МПС</span>
+                  <span class="count">0</span>
+                </a>
+              </div>
+            </details>
+
+            <a class="nav-item nav-item--empty" href="#" data-filter="welding-nd">
+              <span class="nav-item__spacer"></span>
+              <span class="nav-item__label">НД</span>
+              <span class="count">0</span>
+            </a>
+
+            <a class="nav-item" href="#" data-filter="welding-reference">
+              <span class="nav-item__spacer"></span>
+              <span class="nav-item__label">Справочники</span>
+              <span class="count">1</span>
+            </a>
+
+            <a class="nav-item" href="#" data-filter="welding-naks">
+              <span class="nav-item__spacer"></span>
+              <span class="nav-item__label">НАКС</span>
+              <span class="count">5</span>
+            </a>
+          </div>
+        </details>
+
+        <details class="tree-node" open>
+          <summary class="nav-item" data-filter="control">
+            <svg class="tree-caret" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="nav-item__label">Материалы по контролю</span>
+            <span class="count">3</span>
+          </summary>
+          <div class="tree-children">
+
+            <details class="tree-node" open>
+              <summary class="nav-item" data-filter="control-po-nd">
+                <svg class="tree-caret" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="nav-item__label">По НД</span>
+                <span class="count">3</span>
+              </summary>
+              <div class="tree-children">
+
+                <details class="tree-node" open>
+                  <summary class="nav-item" data-filter="control-gost">
+                    <svg class="tree-caret" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="nav-item__label">ГОСТ</span>
+                    <span class="count">3</span>
+                  </summary>
+                  <div class="tree-children">
+                    <a class="nav-item" href="#" data-filter="control-gost-general">
+                      <span class="nav-item__spacer"></span>
+                      <span class="nav-item__label">Общие</span>
+                      <span class="count">3</span>
+                    </a>
+                  </div>
+                </details>
+
+              </div>
+            </details>
+
+            <a class="nav-item nav-item--empty" href="#" data-filter="control-methods">
+              <span class="nav-item__spacer"></span>
+              <span class="nav-item__label">По методам</span>
+              <span class="count">0</span>
+            </a>
+          </div>
+        </details>
+      </nav>
+
+      <nav class="nav-group" aria-label="Статус">
+        <p class="nav-group__label">Статус</p>
+        <label class="check-item">
+          <input type="checkbox" data-filter-status="pending">
+          <span class="dot dot--warn"></span>
+          <span>На проверке</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-filter-status="approved">
+          <span class="dot dot--ok"></span>
+          <span>Проверен</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-filter-status="rejected">
+          <span class="dot dot--danger"></span>
+          <span>Отклонён</span>
+        </label>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="content__header">
+        <div>
+          <h1>Последние документы</h1>
+          <p class="content__subtitle">10 документов · загрузка, проверка и версионирование базы знаний</p>
+        </div>
+        <select class="select" aria-label="Сортировка" data-action="sort">
+          <option>Сначала новые</option>
+          <option>Сначала старые</option>
+          <option>По названию</option>
+        </select>
+      </div>
+
+      <ul class="doc-list">
+
+        <li class="doc-item-wrap">
+          <details class="doc-item">
+            <summary class="doc-item__row">
+              <span class="doc-icon doc-icon--pdf">PDF</span>
+              <span class="doc-item__main">
+                <span class="doc-item__title" title="Steel_Marks.pdf">Steel_Marks.pdf</span>
+                <span class="doc-item__meta">Без категории · Иванов И. И. · 9 дней назад · 71,1 МБ</span>
+              </span>
+              <span class="doc-item__tags">
+                <span class="badge badge--version">v1</span>
+                <span class="badge badge--status badge--warn">На проверке</span>
+                <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+
+            <div class="doc-item__panel">
+              <div class="panel-actions">
+                <button type="button" class="btn btn--sm" data-action="approve">Проверить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="reject">Отклонить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="download">Скачать</button>
+                <button type="button" class="btn btn--sm btn--ghost btn--danger" data-action="delete">Удалить</button>
+              </div>
+
+              <ol class="timeline">
+                <li class="timeline__item">
+                  <span class="timeline__dot timeline__dot--warn"></span>
+                  <div class="timeline__content">
+                    <div class="timeline__top">
+                      <span class="badge badge--version">v1</span>
+                      <span class="badge badge--status badge--warn">На проверке</span>
+                      <span class="timeline__author">Иванов И. И.</span>
+                      <span class="timeline__date">22.07.2026</span>
+                    </div>
+                    <button type="button" class="btn btn--link" data-action="open-version">Открыть версию</button>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </details>
+        </li>
+
+        <li class="doc-item-wrap">
+          <details class="doc-item">
+            <summary class="doc-item__row">
+              <span class="doc-icon doc-icon--pdf">PDF</span>
+              <span class="doc-item__main">
+                <span class="doc-item__title" title="СССП. Справочник специалиста сварочного производства. Том 1">СССП. Справочник специалиста сварочного производства. Том 1</span>
+                <span class="doc-item__meta">Материалы по сварке › Справочники · Смирнова А. В. · 11 дней назад · 23,2 МБ</span>
+              </span>
+              <span class="doc-item__tags">
+                <span class="badge badge--version">v1</span>
+                <span class="badge badge--status badge--warn">На проверке</span>
+                <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+
+            <div class="doc-item__panel">
+              <div class="panel-actions">
+                <button type="button" class="btn btn--sm" data-action="approve">Проверить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="reject">Отклонить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="download">Скачать</button>
+                <button type="button" class="btn btn--sm btn--ghost btn--danger" data-action="delete">Удалить</button>
+              </div>
+
+              <ol class="timeline">
+                <li class="timeline__item">
+                  <span class="timeline__dot timeline__dot--warn"></span>
+                  <div class="timeline__content">
+                    <div class="timeline__top">
+                      <span class="badge badge--version">v1</span>
+                      <span class="badge badge--status badge--warn">На проверке</span>
+                      <span class="timeline__author">Смирнова А. В.</span>
+                      <span class="timeline__date">20.07.2026</span>
+                    </div>
+                    <button type="button" class="btn btn--link" data-action="open-version">Открыть версию</button>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </details>
+        </li>
+
+        <li class="doc-item-wrap">
+          <details class="doc-item">
+            <summary class="doc-item__row">
+              <span class="doc-icon doc-icon--pdf">PDF</span>
+              <span class="doc-item__main">
+                <span class="doc-item__title" title="РД 03-615-03. Порядок применения сварочных технологий при изготовлении, монтаже, ремонте и реконструкции технических устройств для ОПО">РД 03-615-03. Порядок применения сварочных технологий для опасных производственных объектов</span>
+                <span class="doc-item__meta">Материалы по сварке › НАКС · Петров К. С. · 11 дней назад · 471 КБ</span>
+              </span>
+              <span class="doc-item__tags">
+                <span class="badge badge--version">v1</span>
+                <span class="badge badge--status badge--warn">На проверке</span>
+                <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+
+            <div class="doc-item__panel">
+              <div class="panel-actions">
+                <button type="button" class="btn btn--sm" data-action="approve">Проверить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="reject">Отклонить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="download">Скачать</button>
+                <button type="button" class="btn btn--sm btn--ghost btn--danger" data-action="delete">Удалить</button>
+              </div>
+
+              <ol class="timeline">
+                <li class="timeline__item">
+                  <span class="timeline__dot timeline__dot--warn"></span>
+                  <div class="timeline__content">
+                    <div class="timeline__top">
+                      <span class="badge badge--version">v1</span>
+                      <span class="badge badge--status badge--warn">На проверке</span>
+                      <span class="timeline__author">Петров К. С.</span>
+                      <span class="timeline__date">20.07.2026</span>
+                    </div>
+                    <button type="button" class="btn btn--link" data-action="open-version">Открыть версию</button>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </details>
+        </li>
+
+        <li class="doc-item-wrap">
+          <details class="doc-item">
+            <summary class="doc-item__row">
+              <span class="doc-icon doc-icon--pdf">PDF</span>
+              <span class="doc-item__main">
+                <span class="doc-item__title" title="СТО НАКС 2.5–2020. Эксперты системы аттестации сварочного производства">СТО НАКС 2.5–2020. Эксперты системы аттестации сварочного производства</span>
+                <span class="doc-item__meta">Материалы по сварке › НАКС · Петров К. С. · 11 дней назад · 429 КБ</span>
+              </span>
+              <span class="doc-item__tags">
+                <span class="badge badge--version">v1</span>
+                <span class="badge badge--status badge--warn">На проверке</span>
+                <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+
+            <div class="doc-item__panel">
+              <div class="panel-actions">
+                <button type="button" class="btn btn--sm" data-action="approve">Проверить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="reject">Отклонить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="download">Скачать</button>
+                <button type="button" class="btn btn--sm btn--ghost btn--danger" data-action="delete">Удалить</button>
+              </div>
+
+              <ol class="timeline">
+                <li class="timeline__item">
+                  <span class="timeline__dot timeline__dot--warn"></span>
+                  <div class="timeline__content">
+                    <div class="timeline__top">
+                      <span class="badge badge--version">v1</span>
+                      <span class="badge badge--status badge--warn">На проверке</span>
+                      <span class="timeline__author">Петров К. С.</span>
+                      <span class="timeline__date">20.07.2026</span>
+                    </div>
+                    <button type="button" class="btn btn--link" data-action="open-version">Открыть версию</button>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </details>
+        </li>
+
+        <li class="doc-item-wrap">
+          <details class="doc-item">
+            <summary class="doc-item__row">
+              <span class="doc-icon doc-icon--pdf">PDF</span>
+              <span class="doc-item__main">
+                <span class="doc-item__title" title="СТО НАКС 2.8–2023. Порядок аттестации сварочного оборудования">СТО НАКС 2.8–2023. Порядок аттестации сварочного оборудования</span>
+                <span class="doc-item__meta">Материалы по сварке › НАКС · Петров К. С. · 11 дней назад · 1,2 МБ</span>
+              </span>
+              <span class="doc-item__tags">
+                <span class="badge badge--version">v1</span>
+                <span class="badge badge--status badge--warn">На проверке</span>
+                <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+
+            <div class="doc-item__panel">
+              <div class="panel-actions">
+                <button type="button" class="btn btn--sm" data-action="approve">Проверить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="reject">Отклонить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="download">Скачать</button>
+                <button type="button" class="btn btn--sm btn--ghost btn--danger" data-action="delete">Удалить</button>
+              </div>
+
+              <ol class="timeline">
+                <li class="timeline__item">
+                  <span class="timeline__dot timeline__dot--warn"></span>
+                  <div class="timeline__content">
+                    <div class="timeline__top">
+                      <span class="badge badge--version">v1</span>
+                      <span class="badge badge--status badge--warn">На проверке</span>
+                      <span class="timeline__author">Петров К. С.</span>
+                      <span class="timeline__date">20.07.2026</span>
+                    </div>
+                    <button type="button" class="btn btn--link" data-action="open-version">Открыть версию</button>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </details>
+        </li>
+
+        <li class="doc-item-wrap">
+          <details class="doc-item">
+            <summary class="doc-item__row">
+              <span class="doc-icon doc-icon--pdf">PDF</span>
+              <span class="doc-item__main">
+                <span class="doc-item__title" title="СТО НАКС 2.9–2026. Порядок проверки готовности организаций к применению сварочных технологий">СТО НАКС 2.9–2026. Порядок проверки готовности организаций к применению сварочных технологий</span>
+                <span class="doc-item__meta">Материалы по сварке › НАКС · Петров К. С. · 11 дней назад · 898 КБ</span>
+              </span>
+              <span class="doc-item__tags">
+                <span class="badge badge--version">v1</span>
+                <span class="badge badge--status badge--warn">На проверке</span>
+                <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+
+            <div class="doc-item__panel">
+              <div class="panel-actions">
+                <button type="button" class="btn btn--sm" data-action="approve">Проверить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="reject">Отклонить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="download">Скачать</button>
+                <button type="button" class="btn btn--sm btn--ghost btn--danger" data-action="delete">Удалить</button>
+              </div>
+
+              <ol class="timeline">
+                <li class="timeline__item">
+                  <span class="timeline__dot timeline__dot--warn"></span>
+                  <div class="timeline__content">
+                    <div class="timeline__top">
+                      <span class="badge badge--version">v1</span>
+                      <span class="badge badge--status badge--warn">На проверке</span>
+                      <span class="timeline__author">Петров К. С.</span>
+                      <span class="timeline__date">20.07.2026</span>
+                    </div>
+                    <button type="button" class="btn btn--link" data-action="open-version">Открыть версию</button>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </details>
+        </li>
+
+        <li class="doc-item-wrap">
+          <details class="doc-item">
+            <summary class="doc-item__row">
+              <span class="doc-icon doc-icon--pdf">PDF</span>
+              <span class="doc-item__main">
+                <span class="doc-item__title" title="СТО НАКС 62782361-015–2010. Оценка соответствия промышленной безопасности">СТО НАКС 62782361-015–2010. Оценка соответствия промышленной безопасности</span>
+                <span class="doc-item__meta">Материалы по сварке › НАКС · Петров К. С. · 11 дней назад · 95 КБ</span>
+              </span>
+              <span class="doc-item__tags">
+                <span class="badge badge--version">v1</span>
+                <span class="badge badge--status badge--warn">На проверке</span>
+                <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+
+            <div class="doc-item__panel">
+              <div class="panel-actions">
+                <button type="button" class="btn btn--sm" data-action="approve">Проверить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="reject">Отклонить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="download">Скачать</button>
+                <button type="button" class="btn btn--sm btn--ghost btn--danger" data-action="delete">Удалить</button>
+              </div>
+
+              <ol class="timeline">
+                <li class="timeline__item">
+                  <span class="timeline__dot timeline__dot--warn"></span>
+                  <div class="timeline__content">
+                    <div class="timeline__top">
+                      <span class="badge badge--version">v1</span>
+                      <span class="badge badge--status badge--warn">На проверке</span>
+                      <span class="timeline__author">Петров К. С.</span>
+                      <span class="timeline__date">20.07.2026</span>
+                    </div>
+                    <button type="button" class="btn btn--link" data-action="open-version">Открыть версию</button>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </details>
+        </li>
+
+        <li class="doc-item-wrap">
+          <details class="doc-item">
+            <summary class="doc-item__row">
+              <span class="doc-icon doc-icon--pdf">PDF</span>
+              <span class="doc-item__main">
+                <span class="doc-item__title" title="ГОСТ Р 71985-2025. Сосуды и аппараты. Требования к разнородным сварным соединениям">ГОСТ Р 71985-2025. Сосуды и аппараты. Требования к разнородным сварным соединениям</span>
+                <span class="doc-item__meta">Материалы по контролю › По НД › ГОСТ › Общие · Смирнова А. В. · 11 дней назад · 7,1 МБ</span>
+              </span>
+              <span class="doc-item__tags">
+                <span class="badge badge--version">v1</span>
+                <span class="badge badge--status badge--warn">На проверке</span>
+                <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+
+            <div class="doc-item__panel">
+              <div class="panel-actions">
+                <button type="button" class="btn btn--sm" data-action="approve">Проверить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="reject">Отклонить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="download">Скачать</button>
+                <button type="button" class="btn btn--sm btn--ghost btn--danger" data-action="delete">Удалить</button>
+              </div>
+
+              <ol class="timeline">
+                <li class="timeline__item">
+                  <span class="timeline__dot timeline__dot--warn"></span>
+                  <div class="timeline__content">
+                    <div class="timeline__top">
+                      <span class="badge badge--version">v1</span>
+                      <span class="badge badge--status badge--warn">На проверке</span>
+                      <span class="timeline__author">Смирнова А. В.</span>
+                      <span class="timeline__date">20.07.2026</span>
+                    </div>
+                    <button type="button" class="btn btn--link" data-action="open-version">Открыть версию</button>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </details>
+        </li>
+
+        <li class="doc-item-wrap">
+          <details class="doc-item">
+            <summary class="doc-item__row">
+              <span class="doc-icon doc-icon--pdf">PDF</span>
+              <span class="doc-item__main">
+                <span class="doc-item__title" title="ГОСТ Р 71986-2025. Сосуды и аппараты. Требования к послесварочной термической обработке">ГОСТ Р 71986-2025. Сосуды и аппараты. Требования к послесварочной термической обработке</span>
+                <span class="doc-item__meta">Материалы по контролю › По НД › ГОСТ › Общие · Смирнова А. В. · 11 дней назад · 12,9 МБ</span>
+              </span>
+              <span class="doc-item__tags">
+                <span class="badge badge--version">v1</span>
+                <span class="badge badge--status badge--warn">На проверке</span>
+                <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+
+            <div class="doc-item__panel">
+              <div class="panel-actions">
+                <button type="button" class="btn btn--sm" data-action="approve">Проверить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="reject">Отклонить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="download">Скачать</button>
+                <button type="button" class="btn btn--sm btn--ghost btn--danger" data-action="delete">Удалить</button>
+              </div>
+
+              <ol class="timeline">
+                <li class="timeline__item">
+                  <span class="timeline__dot timeline__dot--warn"></span>
+                  <div class="timeline__content">
+                    <div class="timeline__top">
+                      <span class="badge badge--version">v1</span>
+                      <span class="badge badge--status badge--warn">На проверке</span>
+                      <span class="timeline__author">Смирнова А. В.</span>
+                      <span class="timeline__date">20.07.2026</span>
+                    </div>
+                    <button type="button" class="btn btn--link" data-action="open-version">Открыть версию</button>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </details>
+        </li>
+
+        <li class="doc-item-wrap">
+          <details class="doc-item">
+            <summary class="doc-item__row">
+              <span class="doc-icon doc-icon--pdf">PDF</span>
+              <span class="doc-item__main">
+                <span class="doc-item__title" title="ГОСТ ISO 13919-1-2025. Соединения, полученные электронно-лучевой и лазерной сваркой. Уровни качества. Часть 1">ГОСТ ISO 13919-1-2025. Соединения, полученные лучевой и лазерной сваркой. Уровни качества. Часть 1</span>
+                <span class="doc-item__meta">Материалы по контролю › По НД › ГОСТ › Общие · Смирнова А. В. · 11 дней назад · 5,7 МБ</span>
+              </span>
+              <span class="doc-item__tags">
+                <span class="badge badge--version">v1</span>
+                <span class="badge badge--status badge--warn">На проверке</span>
+                <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+
+            <div class="doc-item__panel">
+              <div class="panel-actions">
+                <button type="button" class="btn btn--sm" data-action="approve">Проверить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="reject">Отклонить</button>
+                <button type="button" class="btn btn--sm btn--ghost" data-action="download">Скачать</button>
+                <button type="button" class="btn btn--sm btn--ghost btn--danger" data-action="delete">Удалить</button>
+              </div>
+
+              <ol class="timeline">
+                <li class="timeline__item">
+                  <span class="timeline__dot timeline__dot--warn"></span>
+                  <div class="timeline__content">
+                    <div class="timeline__top">
+                      <span class="badge badge--version">v1</span>
+                      <span class="badge badge--status badge--warn">На проверке</span>
+                      <span class="timeline__author">Смирнова А. В.</span>
+                      <span class="timeline__date">20.07.2026</span>
+                    </div>
+                    <button type="button" class="btn btn--link" data-action="open-version">Открыть версию</button>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </details>
+        </li>
+
+      </ul>
+    </main>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[project]
+name = "alfglb-composes"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "sonnya", email = "sofi.kravchenko@mail.ru" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.141.1",
+    "pydantic>=2.13.4",
+    "uvicorn",
+]
+
+[tool.uv]
+package = false

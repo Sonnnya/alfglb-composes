@@ -1,2 +1,7 @@
 .env
 *.tar*
+.venv
+__pycache__
+pgdata
+qdrant_data
+open-webui
