@@ -5,3 +5,4 @@ __pycache__
 pgdata
 qdrant_data
 open-webui
+.claude

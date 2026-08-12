@@ -1,5 +1,6 @@
 from pathlib import Path
 
+# from app.api import files_router
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -14,7 +15,14 @@ app = FastAPI(title="AI Сварка — база знаний")
 
 app.mount("/assets", StaticFiles(directory=STATIC_DIR), name="assets")
 
+# app.include_router(files_router)
+
 
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "app1.html")
+
+
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
