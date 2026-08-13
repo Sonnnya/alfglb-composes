@@ -1,21 +1,33 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 
-# from app.api import files_router
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.files import router as files_router
+from app.db import async_engine
+from app.models.files import File as FileTable
+
 BASE_DIR = Path(__file__).resolve().parent.parent  # backend/
 STATIC_DIR = BASE_DIR / "static"
 
-app = FastAPI(title="AI Сварка — база знаний")
 
-# Future API routers (documents, auth, ...) get included here,
-# before the asset mount below.
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Create tables on startup. No Alembic yet — create_all is enough for the
+    # single `file` table we have. (File subclasses DeclarativeBase directly,
+    # so its own metadata carries the table.)
+    async with async_engine.begin() as conn:
+        await conn.run_sync(FileTable.metadata.create_all)
+    yield
+
+
+app = FastAPI(title="AI Сварка — база знаний", lifespan=lifespan)
+
+app.include_router(files_router)
 
 app.mount("/assets", StaticFiles(directory=STATIC_DIR), name="assets")
-
-# app.include_router(files_router)
 
 
 @app.get("/")

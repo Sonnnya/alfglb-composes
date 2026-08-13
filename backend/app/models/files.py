@@ -17,7 +17,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 log = logging.getLogger(__name__)
 
 
-class File(DeclarativeBase):  # uploaded file record
+class Base(DeclarativeBase):
+    """Declarative base for ORM models (create_all runs off Base.metadata)."""
+
+
+class File(Base):  # uploaded file record
     __tablename__ = 'file'
     id = Column(String, primary_key=True, unique=True)
     user_id = Column(String, index=True)  # owner user id

@@ -1,6 +1,5 @@
 import asyncio
 import logging
-import sys
 
 import ftfy
 from langchain_community.document_loaders import (
@@ -12,11 +11,7 @@ from langchain_community.document_loaders import (
     TextLoader,
 )
 from langchain_core.documents import Document
-from open_webui.env import (
-    GLOBAL_LOG_LEVEL,
-)
 
-logging.basicConfig(stream=sys.stdout, level=GLOBAL_LOG_LEVEL)
 log = logging.getLogger(__name__)
 
 known_source_ext = [

@@ -1,0 +1,63 @@
+# docker-compose.deps.yml — descendant of docker-compose-quadrant.yml.
+#
+# Same Postgres + Qdrant as the open-webui stack (identical creds, volumes and
+# the SHARED ./pgdata / ./qdrant_data data dirs) — the difference is that these
+# services are meant to be paired with THIS app instead of the open-webui image.
+# That shared data layer is the point: our app works against the same database
+# the open-webui fork writes to (see CLAUDE.md "Project direction").
+#
+# Our app isn't containerized yet (root Dockerfile is empty), so for now it runs
+# on the host against these services (see .env.example for the matching config):
+#   docker compose -f docker-compose.deps.yml up -d
+#   uv run uvicorn app.main:app --reload --app-dir backend --port 8000
+# Uncomment the `app` service below once a Dockerfile exists.
+#
+# Shares ports 5432 / 6333 (and container names) with the open-webui compose
+# stacks — bring one down before starting the other.
+name: alfglb-composes
+
+services:
+  # --- our app (host-run for now; uncomment once a Dockerfile exists) ---
+  # app:
+  #   build: .
+  #   container_name: alfglb-app
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8000:8000"
+  #   environment:
+  #     DATABASE_URL: postgresql://owui:${PG_PASSWORD}@postgres:5432/openwebui
+  #     QDRANT_URI: "http://qdrant:6333"
+  #     QDRANT_COLLECTION_PREFIX: "open-webui"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     qdrant:
+  #       condition: service_started
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: openwebui-pg
+    restart: always
+    environment:
+      POSTGRES_USER: owui
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: openwebui
+    ports:
+      - "5432:5432"  # exposed so the host-run app can reach it (quadrant keeps it internal)
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U owui -d openwebui"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    restart: always
+    ports:
+      - "6333:6333"  # REST
+      - "6334:6334"  # gRPC
+    volumes:
+      - ./qdrant_data:/qdrant/storage

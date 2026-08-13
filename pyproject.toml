@@ -8,12 +8,17 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
+    "aiosqlite>=0.20.0",
     "chardet>=7.5.1",
     "fastapi>=0.141.1",
+    "ftfy>=6.2.0",
     "langchain-community>=0.4.2",
     "langchain-core>=1.5.3",
     "langchain-text-splitters>=1.1.2",
+    "psycopg[binary]>=3.2.0",
     "pydantic>=2.13.4",
+    "pydantic-settings>=2.5.0",
+    "python-multipart>=0.0.9",
     "python-pptx>=1.0.2",
     "qdrant-client>=1.19.0",
     "sqlalchemy>=2.0.51",

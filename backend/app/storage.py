@@ -1,12 +1,10 @@
-import json
 import logging
 import os
-import re
 import shutil
 from abc import ABC, abstractmethod
 from typing import BinaryIO, Dict, Tuple
+
 from app.config import settings
-from open_webui.constants import ERROR_MESSAGES
 
 log = logging.getLogger(__name__)
 
@@ -17,7 +15,9 @@ class StorageProvider(ABC):
         pass
 
     @abstractmethod
-    def upload_file(self, file: BinaryIO, filename: str, tags: Dict[str, str]) -> Tuple[bytes, str]:
+    def upload_file(
+        self, file: BinaryIO, filename: str, tags: Dict[str, str]
+    ) -> Tuple[bytes, str]:
         pass
 
     @abstractmethod
@@ -31,12 +31,15 @@ class StorageProvider(ABC):
 
 class LocalStorageProvider(StorageProvider):
     @staticmethod
-    def upload_file(file: BinaryIO, filename: str, tags: Dict[str, str]) -> Tuple[bytes, str]:
+    def upload_file(
+        file: BinaryIO, filename: str, tags: Dict[str, str]
+    ) -> Tuple[bytes, str]:
         contents = file.read()
         if not contents:
-            raise ValueError(ERROR_MESSAGES.EMPTY_CONTENT)
+            raise ValueError("Uploaded file is empty")
+        os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
         file_path = os.path.join(settings.UPLOAD_DIR, filename)
-        with open(file_path, 'wb') as f:
+        with open(file_path, "wb") as f:
             f.write(contents)
         return contents, file_path
 
@@ -53,7 +56,7 @@ class LocalStorageProvider(StorageProvider):
         if os.path.isfile(file_path):
             os.remove(file_path)
         else:
-            log.warning(f'File {file_path} not found in local storage.')
+            log.warning(f"File {file_path} not found in local storage.")
 
     @staticmethod
     def delete_all_files() -> None:
@@ -67,9 +70,9 @@ class LocalStorageProvider(StorageProvider):
                     elif os.path.isdir(file_path):
                         shutil.rmtree(file_path)  # Remove the directory
                 except Exception as e:
-                    log.exception(f'Failed to delete {file_path}. Reason: {e}')
+                    log.exception(f"Failed to delete {file_path}. Reason: {e}")
         else:
-            log.warning(f'Directory {settings.UPLOAD_DIR} not found in local storage.')
+            log.warning(f"Directory {settings.UPLOAD_DIR} not found in local storage.")
 
 
 Storage = LocalStorageProvider()
