@@ -51,8 +51,9 @@ http://localhost:8000 (Swagger — http://localhost:8000/docs).
 - **GET `/files/`** — список файлов.
 - **GET `/files/{file_id}`** — карточка файла (в `data.content` — извлечённый
   текст, в `data.chunks` — число векторов).
-- **GET `/files/{file_id}/search?query=...`** — поиск по чанкам файла в Qdrant
-  (подтверждает, что векторы записались).
+- **GET `/files/search?filename=...`** — поиск файлов по имени (glob, например
+  `*.pdf`) через ORM по таблице `file` — как в open-webui. `content=false`
+  убирает извлечённый текст из ответа.
 - **DELETE `/files/{file_id}`** — удалить файл и его векторы.
 
 > Аутентификация пока замокана: все запросы выполняются от фиксированного

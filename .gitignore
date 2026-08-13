@@ -8,3 +8,4 @@ open-webui
 .claude
 CLAUDE.md
 .vscode
+backend/data/uploads

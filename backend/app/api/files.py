@@ -1,8 +1,10 @@
 """File routes: upload (+ index into Qdrant), list, get, search, delete.
 
-Minimal on purpose — enough to exercise the upload → vector-DB → search path
-from Swagger. The richer upstream behaviour (background processing, knowledge
-linking, audio/STT, access control) is intentionally left out for now.
+Minimal on purpose — enough to exercise upload → vector-DB indexing plus the
+file-table routes (list/search/get/delete) from Swagger. Search is open-webui's
+filename-glob ORM search over the `file` table, not vector search. The richer
+upstream behaviour (background processing, knowledge linking, audio/STT, access
+control) is intentionally left out for now.
 """
 
 import asyncio
@@ -21,7 +23,6 @@ from app.retrieval.async_client import ASYNC_VECTOR_DB_CLIENT
 from app.retrieval.processing import (
     collection_name_for_file,
     process_file_to_vector_db,
-    search_file,
 )
 from app.storage import Storage
 
@@ -118,6 +119,38 @@ async def list_files(
     )
 
 
+@router.get("/search", response_model=list[FileModelResponse])
+async def search_files(
+    filename: str = Query(
+        ..., description="Filename glob to match, e.g. '*.pdf' or 'welding*'"
+    ),
+    content: bool = Query(
+        True, description="Include extracted text (data.content) in each result"
+    ),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=1000),
+    user=Depends(get_verified_user),
+    db: AsyncSession = Depends(get_async_session),
+):
+    """Search files by filename glob via the file-table ORM — open-webui's
+    original ``/files/search``. Declared before ``/{file_id}`` so this literal
+    path wins over the path parameter."""
+    # Stub auth is an admin, so search across all users (cf. list_files).
+    user_id = None if user.role == "admin" else user.id
+    files = await Files.search_files(
+        user_id=user_id, filename=filename, skip=skip, limit=limit, db=db
+    )
+    if not files:
+        raise HTTPException(
+            status_code=404, detail="No files found matching the pattern."
+        )
+    if not content:
+        for f in files:
+            if f.data and "content" in f.data:
+                del f.data["content"]
+    return files
+
+
 @router.get("/{file_id}", response_model=FileModelResponse)
 async def get_file(
     file_id: str,
@@ -128,45 +161,6 @@ async def get_file(
     if not file:
         raise HTTPException(status_code=404, detail="File not found")
     return file
-
-
-############################
-# Search within a file's vectors
-############################
-
-
-@router.get("/{file_id}/search")
-async def search_in_file(
-    file_id: str,
-    query: str = Query(..., description="Text to search for within the file"),
-    limit: int = Query(5, ge=1, le=50),
-    user=Depends(get_verified_user),
-    db: AsyncSession = Depends(get_async_session),
-):
-    """Semantic-ish search over the chunks stored in Qdrant for this file."""
-    file = await Files.get_file_by_id(file_id, db=db)
-    if not file:
-        raise HTTPException(status_code=404, detail="File not found")
-
-    result = await search_file(file_id, query, limit)
-    if result is None:
-        return {"file_id": file_id, "query": query, "results": []}
-
-    ids = result.ids[0] if result.ids else []
-    docs = result.documents[0] if result.documents else []
-    metas = result.metadatas[0] if result.metadatas else []
-    dists = result.distances[0] if result.distances else []
-
-    results = [
-        {
-            "id": ids[i] if i < len(ids) else None,
-            "text": docs[i],
-            "metadata": metas[i] if i < len(metas) else None,
-            "score": dists[i] if i < len(dists) else None,
-        }
-        for i in range(len(docs))
-    ]
-    return {"file_id": file_id, "query": query, "results": results}
 
 
 ############################
